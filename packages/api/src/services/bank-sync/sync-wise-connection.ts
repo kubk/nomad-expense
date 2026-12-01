@@ -8,10 +8,8 @@ import {
   type WiseDebit,
 } from "../bank-parsers/wise-activity-parser";
 import { WiseApiClient } from "../wise/wise-api";
-import { createMoney } from "../money/money";
 import { getFamilyBaseCurrency } from "../../db/user/get-family-base-currency";
-import { getRulesByAccountId } from "../../db/transaction-import-rule/get-rules-by-account-id";
-import { applyImportRules } from "../transaction-import/import-rules";
+import { saveSyncedEntries } from "./save-synced-entries";
 
 const SYNC_LOOKBACK_DAYS = 3;
 
@@ -104,45 +102,11 @@ export async function syncWiseConnection(
         activityById.get(transaction.externalId ?? "")?.status !== "COMPLETED",
     );
 
-    const rules = await getRulesByAccountId(db, account.id);
-    const newTransactions = await Promise.all(
-      accountEntries.map(async (entry) => {
-        const money = await createMoney(
-          { amountCents: entry.amountCents, currency: account.currency },
-          baseCurrency,
-          entry.createdAt,
-        );
-        return applyImportRules(
-          {
-            accountId: account.id,
-            description: entry.description,
-            amount: money.amountCents,
-            currency: money.currency,
-            info: entry.info,
-            source: "imported" as const,
-            isCountable: true,
-            usdAmount: money.baseAmountCents,
-            type: entry.type,
-            createdAt: entry.createdAt,
-            externalId: entry.externalId,
-          },
-          rules,
-        );
-      }),
-    );
-
-    await db.transaction(async (tx) => {
-      if (removed.length > 0) {
-        await tx.delete(transactionTable).where(
-          inArray(
-            transactionTable.id,
-            removed.map((transaction) => transaction.id),
-          ),
-        );
-      }
-      if (newTransactions.length > 0) {
-        await tx.insert(transactionTable).values(newTransactions);
-      }
+    await saveSyncedEntries(db, {
+      account,
+      baseCurrency,
+      entries: accountEntries,
+      removedTransactionIds: removed.map((transaction) => transaction.id),
     });
   }
 }

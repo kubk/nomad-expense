@@ -5,14 +5,17 @@ import type { BankConnection } from "../../db/db-types";
 import { getBankConnectionCredentials } from "../../db/bank-connection/bank-connection-credentials";
 import { reportError } from "../../lib/report-error";
 import { syncWiseConnection } from "./sync-wise-connection";
+import { syncMercuryConnection } from "./sync-mercury-connection";
 
 async function syncConnection(db: DB, connection: BankConnection, now: Date) {
   const credentials = getBankConnectionCredentials(connection);
   switch (credentials.provider) {
     case "wise":
       return syncWiseConnection(db, connection, credentials.apiToken, now);
+    case "mercury":
+      return syncMercuryConnection(db, connection, credentials, now);
     default:
-      return credentials.provider satisfies never;
+      return credentials satisfies never;
   }
 }
 
