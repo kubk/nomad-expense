@@ -10,9 +10,27 @@ import { t } from "@/translations/translation-store";
 
 export class UploadStatementStore {
   uploadMutation = makeMutation(uploadStatementFile);
+  // dragenter/dragleave also fire when moving between child elements
+  dragDepth = 0;
 
   constructor() {
     makeAutoObservable(this, {}, { autoBind: true });
+  }
+
+  get isDraggingFile() {
+    return this.dragDepth > 0;
+  }
+
+  dragEnter() {
+    this.dragDepth++;
+  }
+
+  dragLeave() {
+    this.dragDepth = Math.max(0, this.dragDepth - 1);
+  }
+
+  dragEnd() {
+    this.dragDepth = 0;
   }
 
   async upload(file: File, accountId: string) {

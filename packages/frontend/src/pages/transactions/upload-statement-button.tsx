@@ -1,19 +1,18 @@
 import { PlusIcon } from "lucide-react";
 import { LoadingSwap } from "@/components/ui/loading-swap";
-import { useRef, useState } from "react";
-import { accountsStore } from "@/store/accounts-store";
+import { useRef } from "react";
 import { t } from "@/translations/translation-store";
 import { UploadStatementStore } from "./upload-statement-store";
 
-export function UploadStatementButton({ accountId }: { accountId: string }) {
-  const [store] = useState(() => new UploadStatementStore());
-  const account = accountsStore.findAccount(accountId);
+export function UploadStatementButton({
+  store,
+  accountId,
+}: {
+  store: UploadStatementStore;
+  accountId: string;
+}) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isUploading = store.uploadMutation.isPending;
-
-  if (!account || !account.bankType) {
-    return null;
-  }
 
   const handleFileSelect = async (
     event: React.ChangeEvent<HTMLInputElement>,

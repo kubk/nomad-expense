@@ -166,6 +166,7 @@ export const ru: Translation = {
 
   uploadStatement: "Загрузить",
   uploadStatementFailed: "Не удалось загрузить",
+  uploadStatementDropHint: "Отпустите выписку, чтобы загрузить",
   uploadStatementSuccess: (removed, added) =>
     `Выписка загружена. Удалено: ${removed} ${transaction(removed)}, добавлено: ${added} ${transaction(added)}`,
   uploadResultTitle: "Результат загрузки",

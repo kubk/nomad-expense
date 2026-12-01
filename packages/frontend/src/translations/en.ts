@@ -152,6 +152,7 @@ export const en = {
 
   uploadStatement: "Upload",
   uploadStatementFailed: "Upload failed",
+  uploadStatementDropHint: "Drop the statement to upload",
   uploadStatementSuccess: (removed: number, added: number) =>
     `Bank statement uploaded! Removed ${removed} ${transaction(removed)}, added ${added} ${transaction(added)}`,
   uploadResultTitle: "Upload Result",
