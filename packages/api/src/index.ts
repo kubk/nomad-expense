@@ -4,7 +4,6 @@ import { addCorsHeaders } from "./lib/cloudflare/cors";
 import { setEnv } from "./services/env";
 import { router } from "./api/router";
 import { uploadStatementHandler } from "./api/upload-statement-handler";
-import { tmpImportRulesHandler } from "./api/tmp-import-rules-handler";
 import { getDb } from "./services/db";
 import { syncBankConnections } from "./services/bank-sync/sync-bank-connections";
 import { reportError } from "./lib/report-error";
@@ -21,9 +20,6 @@ export default {
     const key = url.pathname.slice(1);
     if (request.method === "POST" && key === "upload-statement") {
       return uploadStatementHandler(request);
-    }
-    if (request.method === "POST" && key === "tmp-import-rules") {
-      return tmpImportRulesHandler(request);
     }
 
     const response = await fetchRequestHandler({
