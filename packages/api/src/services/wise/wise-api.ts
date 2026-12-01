@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getBankApiJson } from "../bank-sync/get-bank-api-json";
 import {
   type WiseActivity,
   type WiseDebit,
@@ -6,32 +7,17 @@ import {
 } from "../bank-parsers/wise-activity-parser";
 
 const WISE_API_URL = "https://api.wise.com";
-const MAX_ATTEMPTS = 3;
 
 export class WiseApiClient {
   constructor(private readonly token: string) {}
 
-  private async get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-    for (let attempt = 1; ; attempt++) {
-      const response = await fetch(`${WISE_API_URL}${path}`, {
-        headers: { Authorization: `Bearer ${this.token}` },
-      });
-
-      const isRetryable = response.status === 429 || response.status >= 500;
-      if (isRetryable && attempt < MAX_ATTEMPTS) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-        continue;
-      }
-
-      if (!response.ok) {
-        const body = await response.text();
-        throw new Error(
-          `Wise API ${path} responded ${response.status}: ${body.slice(0, 300)}`,
-        );
-      }
-
-      return schema.parse(await response.json());
-    }
+  private get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+    return getBankApiJson({
+      bank: "Wise",
+      url: `${WISE_API_URL}${path}`,
+      token: this.token,
+      schema,
+    });
   }
 
   async getPersonalProfileId(): Promise<number> {
