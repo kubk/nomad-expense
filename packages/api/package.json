@@ -15,9 +15,7 @@
     "cf-typegen:check": "wrangler types --check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "dotenvx run -f .dev.vars -- tsx migrate.ts",
-    "test:eval": "dotenvx run -f .env.test -- vitest run --project eval",
-    "--- production ---": "",
-    "production:db:migrate": "tsx migrate.ts"
+    "test:eval": "dotenvx run -f .env.test -- vitest run --project eval"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.1",
