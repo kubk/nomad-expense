@@ -16,6 +16,17 @@
 	"dev": {
 		"port": 8794
 	},
+	"secrets": {
+		// Local values live in .dev.vars
+		"required": [
+			"STAGE",
+			"DB_URL",
+			"FRONTEND_URL",
+			"TELEGRAM_BOT_TOKEN",
+			"TELEGRAM_OIDC_CLIENT_ID",
+			"AI_GATEWAY_API_KEY"
+		]
+	},
 	"kv_namespaces": [
 		{
 			"binding": "KV",
@@ -37,6 +48,19 @@
 			// Bank sync, 23:50 Asia/Bangkok
 			"triggers": {
 				"crons": ["50 16 * * *"]
+			},
+			"secrets": {
+				// Set with `wrangler secret put <NAME> --env production`; deploy fails if any is missing
+				"required": [
+					"STAGE",
+					"DB_URL",
+					"FRONTEND_URL",
+					"TELEGRAM_BOT_TOKEN",
+					"TELEGRAM_OIDC_CLIENT_ID",
+					"AI_GATEWAY_API_KEY",
+					"ERROR_REPORT_TELEGRAM_BOT_TOKEN",
+					"ERROR_REPORT_TELEGRAM_CHAT_ID"
+				]
 			},
 			"hyperdrive": [
 				{

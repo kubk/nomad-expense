@@ -1,13 +1,15 @@
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { getEnv, setEnv } from "./src/services/env";
 
-setEnv(process.env);
+const dbUrl = process.env.DB_URL;
+if (!dbUrl) {
+  throw new Error("DB_URL is required");
+}
 
 const databaseUrl = drizzle(
-  postgres(getEnv().DB_URL, {
-    ssl: getEnv().STAGE === "local" ? false : "require",
+  postgres(dbUrl, {
+    ssl: process.env.STAGE === "local" ? false : "require",
     max: 1,
   }),
 );

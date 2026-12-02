@@ -169,7 +169,6 @@ dist
 .env*
 .flaskenv*
 !.env.development
-!.env.production
 !.env.test.ci
 
 tsconfig.tsbuildinfo

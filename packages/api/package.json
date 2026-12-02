@@ -12,14 +12,12 @@
     "typecheck": "tsrs -b --noEmit",
     "prettier:fix": "prettier --write src/**/*.ts",
     "cf-typegen": "wrangler types",
+    "cf-typegen:check": "wrangler types --check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "dotenvx run -f .dev.vars -- tsx migrate.ts",
     "test:eval": "dotenvx run -f .env.test -- vitest run --project eval",
     "--- production ---": "",
-    "production:env:encrypt": "dotenvx encrypt -f .env.production",
-    "production:env:decrypt": "dotenvx decrypt --stdout -f .env.production",
-    "production:env:check": "dotenvx run -f .env.production -- tsx bin/check-envs.ts",
-    "production:db:migrate": "dotenvx run -f .env.production -- tsx migrate.ts"
+    "production:db:migrate": "dotenvx run -f .env.production.local -- tsx migrate.ts"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.1",
