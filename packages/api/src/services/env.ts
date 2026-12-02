@@ -9,6 +9,10 @@ const envSchema = z.object({
   TELEGRAM_BOT_TOKEN: z.string(),
   TELEGRAM_OIDC_CLIENT_ID: z.string().regex(/^\d+$/),
   AI_GATEWAY_API_KEY: z.string(),
+  // 32 random bytes in base64: `openssl rand -base64 32`
+  CREDENTIALS_ENCRYPTION_KEY: z
+    .base64()
+    .refine((key) => Buffer.from(key, "base64").length === 32),
   ERROR_REPORT_TELEGRAM_BOT_TOKEN: z.string().optional(),
   ERROR_REPORT_TELEGRAM_CHAT_ID: z.string().optional(),
 } satisfies Partial<Record<keyof Cloudflare.Env, z.ZodType>>);

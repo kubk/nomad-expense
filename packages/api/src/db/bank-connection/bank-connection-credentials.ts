@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { BankConnection } from "../db-types";
+import { decrypt, encrypt } from "../../services/encryption";
 
 const bankConnectionCredentialsSchema = z.discriminatedUnion("provider", [
   z.object({
@@ -18,8 +19,18 @@ export type BankConnectionCredentials = z.infer<
   typeof bankConnectionCredentialsSchema
 >;
 
-export function getBankConnectionCredentials(
+export async function getBankConnectionCredentials(
   connection: Pick<BankConnection, "credentials">,
 ) {
-  return bankConnectionCredentialsSchema.parse(connection.credentials);
+  return bankConnectionCredentialsSchema.parse(
+    JSON.parse(await decrypt(connection.credentials)),
+  );
+}
+
+export function encryptBankConnectionCredentials(
+  credentials: BankConnectionCredentials,
+) {
+  return encrypt(
+    JSON.stringify(bankConnectionCredentialsSchema.parse(credentials)),
+  );
 }

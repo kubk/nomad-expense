@@ -8,7 +8,7 @@ import { syncWiseConnection } from "./sync-wise-connection";
 import { syncMercuryConnection } from "./sync-mercury-connection";
 
 async function syncConnection(db: DB, connection: BankConnection, now: Date) {
-  const credentials = getBankConnectionCredentials(connection);
+  const credentials = await getBankConnectionCredentials(connection);
   switch (credentials.provider) {
     case "wise":
       return syncWiseConnection(db, connection, credentials.apiToken, now);

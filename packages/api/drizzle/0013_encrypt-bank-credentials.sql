@@ -1,0 +1,1 @@
+ALTER TABLE "bank_connection" ALTER COLUMN "credentials" SET DATA TYPE text;

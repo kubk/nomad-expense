@@ -21,6 +21,7 @@ describe("reportError", () => {
       TELEGRAM_BOT_TOKEN: "bot",
       TELEGRAM_OIDC_CLIENT_ID: "1",
       AI_GATEWAY_API_KEY: "key",
+      CREDENTIALS_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"),
       ERROR_REPORT_TELEGRAM_BOT_TOKEN: "reporter",
       ERROR_REPORT_TELEGRAM_CHAT_ID: "-100",
     });

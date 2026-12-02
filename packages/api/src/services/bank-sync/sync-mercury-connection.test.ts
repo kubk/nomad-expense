@@ -8,6 +8,7 @@ import {
   transactionTable,
 } from "../../db/schema";
 import { syncBankConnections } from "./sync-bank-connections";
+import { encryptBankConnectionCredentials } from "../../db/bank-connection/bank-connection-credentials";
 import type { MercuryApiClient } from "../mercury/mercury-api";
 import type { MercuryTransaction } from "../bank-parsers/mercury-transaction-parser";
 import { reportError } from "../../lib/report-error";
@@ -124,11 +125,11 @@ describe("syncBankConnections with Mercury", () => {
       id: connectionId,
       familyId: fixtures.users.alice.id,
       name: "Alice's Mercury",
-      credentials: {
+      credentials: await encryptBankConnectionCredentials({
         provider: "mercury",
         apiToken: "token",
         accountId: "mercury-checking",
-      },
+      }),
     });
     await db
       .update(accountTable)

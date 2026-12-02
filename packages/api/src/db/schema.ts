@@ -79,7 +79,7 @@ export const bankConnectionTable = pgTable(
     ...sharedColumns,
     familyId: uuid("family_id").notNull(),
     name: varchar("name").notNull(),
-    credentials: jsonb("credentials").notNull(),
+    credentials: text("credentials").notNull(),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     lastSyncError: text("last_sync_error"),
   },

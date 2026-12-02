@@ -8,6 +8,8 @@ import {
   transactionTable,
 } from "../../db/schema";
 import { syncBankConnections } from "./sync-bank-connections";
+import { encryptBankConnectionCredentials } from "../../db/bank-connection/bank-connection-credentials";
+import { encrypt } from "../encryption";
 import type { WiseApiClient } from "../wise/wise-api";
 import type { WiseActivity } from "../bank-parsers/wise-activity-parser";
 import { reportError } from "../../lib/report-error";
@@ -133,7 +135,10 @@ describe("syncBankConnections", () => {
       id: connectionId,
       familyId: fixtures.users.alice.id,
       name: "Alice's Wise",
-      credentials: { provider: "wise", apiToken: "token" },
+      credentials: await encryptBankConnectionCredentials({
+        provider: "wise",
+        apiToken: "token",
+      }),
     });
     await db.insert(accountTable).values({
       id: thbAccountId,
@@ -285,7 +290,7 @@ describe("syncBankConnections", () => {
   it("reports credentials that don't match any provider", async () => {
     await getDb()
       .update(bankConnectionTable)
-      .set({ credentials: { provider: "wise" } })
+      .set({ credentials: await encrypt(JSON.stringify({ provider: "wise" })) })
       .where(eq(bankConnectionTable.id, connectionId));
 
     await syncBankConnections(getDb(), now);

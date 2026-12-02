@@ -92,6 +92,13 @@
       "when": 1794212575320,
       "tag": "0012_bank-connections",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796212130027,
+      "tag": "0013_encrypt-bank-credentials",
+      "breakpoints": true
     }
   ]
 }
