@@ -14,7 +14,6 @@ export const router = t.router({
     return {
       status: "ok",
       stage: getEnv().STAGE,
-			e: getEnv(),
       db: result[0]?.ok === 1 ? "ok" : "error",
     };
   }),
