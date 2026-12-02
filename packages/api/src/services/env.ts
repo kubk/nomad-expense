@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 const envSchema = z.object({
-  CLOUDFLARE_ACCOUNT_ID: z.string(),
-  CLOUDFLARE_API_TOKEN: z.string(),
   DB_URL: z.string(),
   STAGE: z.enum(["local", "production"]),
   FRONTEND_URL: z.string(),

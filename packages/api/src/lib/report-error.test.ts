@@ -15,8 +15,6 @@ describe("reportError", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
     setEnv({
-      CLOUDFLARE_ACCOUNT_ID: "account",
-      CLOUDFLARE_API_TOKEN: "token",
       DB_URL: "postgres://localhost",
       STAGE: "production",
       FRONTEND_URL: "https://example.com",
