@@ -2,8 +2,6 @@ import { z } from "zod";
 
 // Keys must be declared in wrangler.jsonc (secrets.required) so a prod deploy
 // fails when one is missing. Run `pnpm run cf-typegen` after changing either side.
-type DeclaredEnvKey = keyof Cloudflare.Env | "LOCAL_API_DELAY_MS";
-
 const envSchema = z.object({
   DB_URL: z.string(),
   STAGE: z.enum(["local", "production"]),
@@ -13,9 +11,7 @@ const envSchema = z.object({
   AI_GATEWAY_API_KEY: z.string(),
   ERROR_REPORT_TELEGRAM_BOT_TOKEN: z.string().optional(),
   ERROR_REPORT_TELEGRAM_CHAT_ID: z.string().optional(),
-  // Artificial per-request delay on STAGE=local; set to 0 when real network latency is present.
-  LOCAL_API_DELAY_MS: z.coerce.number().int().min(0).default(1000),
-} satisfies Partial<Record<DeclaredEnvKey, z.ZodType>>);
+} satisfies Partial<Record<keyof Cloudflare.Env, z.ZodType>>);
 
 type Env = z.infer<typeof envSchema>;
 

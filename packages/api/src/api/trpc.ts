@@ -8,11 +8,6 @@ export async function createContext({
   req,
   resHeaders,
 }: FetchCreateContextFnOptions) {
-  const { STAGE, LOCAL_API_DELAY_MS } = getEnv();
-  if (STAGE === "local" && LOCAL_API_DELAY_MS > 0) {
-    await new Promise((resolve) => setTimeout(resolve, LOCAL_API_DELAY_MS));
-  }
-
   // One client per request, so its queries share its connections
   const db = getDb();
   const authResult = await authenticate(db, { type: "api", req });
