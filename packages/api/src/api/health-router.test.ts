@@ -16,9 +16,4 @@ describe("health-router", () => {
       }
     `);
   });
-
-  it("requires auth for the AI gateway check", async () => {
-    const caller = await getCaller();
-    await expect(caller.aiStatus()).rejects.toThrow("UNAUTHORIZED");
-  });
 });

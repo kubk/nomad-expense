@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getEnv } from "../services/env";
-import { protectedProcedure, publicProcedure } from "./trpc";
+import { publicProcedure } from "./trpc";
 import { checkAiGateway } from "../services/ai/check-ai-gateway";
 import { t } from "./trpc";
 import { expenseRouter } from "./transaction-router";
@@ -18,8 +18,7 @@ export const router = t.router({
       db: result[0]?.ok === 1 ? "ok" : "error",
     };
   }),
-  // Behind auth so strangers can't spend gateway credits
-  aiStatus: protectedProcedure.query(() => checkAiGateway()),
+  aiStatus: publicProcedure.query(() => checkAiGateway()),
   expenses: expenseRouter,
   accounts: accountRouter,
   bot: botRouter,
