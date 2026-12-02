@@ -17,7 +17,7 @@
     "db:migrate": "dotenvx run -f .dev.vars -- tsx migrate.ts",
     "test:eval": "dotenvx run -f .env.test -- vitest run --project eval",
     "--- production ---": "",
-    "production:db:migrate": "dotenvx run -f .env.production.local -- tsx migrate.ts"
+    "production:db:migrate": "tsx migrate.ts"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.1",
