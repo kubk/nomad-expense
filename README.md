@@ -1,7 +1,7 @@
 <h1 align="center">Nomad Expense</h1>
 
 <p align="center">
-  <img src="https://nomad-expense.7gorbachevm.workers.dev/img/preview.png" alt="Nomad Expense" width="700" />
+  <img src="packages/frontend/public/img/preview.png" alt="Nomad Expense" width="700" />
 </p>
 
 <p align="center">
