@@ -3,11 +3,19 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/lib/utils";
 import { platform } from "@/shared/platform/platforms";
+import { isTelegram } from "@/shared/platform/telegram-platform";
 
 function Drawer({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+  return (
+    <DrawerPrimitive.Root
+      data-slot="drawer"
+      // Telegram already resizes the web view above the keyboard, so vaul lifting the drawer by the keyboard height moves it twice
+      repositionInputs={!isTelegram()}
+      {...props}
+    />
+  );
 }
 
 function DrawerTrigger({
