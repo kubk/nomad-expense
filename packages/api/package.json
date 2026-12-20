@@ -9,7 +9,7 @@
     "start": "wrangler dev",
     "tunnel": "../../../ngrok http --domain=causal-magpie-closing.ngrok-free.app 8794",
     "test": "dotenvx run -q -f .env.test -- vitest run --project ci",
-    "typecheck": "tsrs -b --noEmit",
+    "typecheck": "tsrs --noEmit --incremental",
     "prettier:fix": "prettier --write src/**/*.ts",
     "cf-typegen": "wrangler types",
     "cf-typegen:check": "wrangler types --check",

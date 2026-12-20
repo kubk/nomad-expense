@@ -6,8 +6,8 @@
   "scripts": {
     "start": "vite --host",
     "test": "echo 1",
-    "build": "tsrs -b && vite build",
-    "typecheck": "tsrs -b --noEmit",
+    "build": "tsrs -p tsconfig.app.json --noEmit --incremental && tsrs -p tsconfig.node.json --noEmit --incremental && vite build",
+    "typecheck": "tsrs -p tsconfig.app.json --noEmit --incremental && tsrs -p tsconfig.node.json --noEmit --incremental",
     "preview": "vite preview"
   },
   "dependencies": {

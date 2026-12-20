@@ -5,7 +5,7 @@
 		"deploy": "wrangler deploy",
 		"start": "wrangler dev",
 		"test": "echo 1",
-		"typecheck": "tsrs -b --noEmit",
+		"typecheck": "tsrs --noEmit --incremental",
 		"cf-typegen": "wrangler types"
 	},
 	"devDependencies": {

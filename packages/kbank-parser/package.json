@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "TZ=UTC vitest run",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --noEmit --incremental"
   },
   "keywords": [],
   "author": "",
