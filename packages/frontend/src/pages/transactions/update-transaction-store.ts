@@ -99,9 +99,20 @@ export class UpdateTransactionStore {
       return new Date().toISOString();
     }
     const [hour, minute] = time.split(":");
+    const picked = DateTime.fromJSDate(date);
+    // The form shows only hours and minutes, so keep the original seconds
+    const original = this.transaction
+      ? DateTime.fromISO(this.transaction.createdAt)
+      : DateTime.now();
     return (
-      DateTime.fromJSDate(date)
-        .set({ hour: parseInt(hour), minute: parseInt(minute), second: 0 })
+      original
+        .set({
+          year: picked.year,
+          month: picked.month,
+          day: picked.day,
+          hour: parseInt(hour),
+          minute: parseInt(minute),
+        })
         .toISO() || new Date().toISOString()
     );
   }
