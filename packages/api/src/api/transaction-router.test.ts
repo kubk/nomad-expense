@@ -140,6 +140,59 @@ describe("transaction router", () => {
     expect(tryOnly.totalExpenses).toBeGreaterThan(0);
   });
 
+  it("reports expenses and income of each month, including months with income only", async () => {
+    const accountId = fixtures.accounts.accountUsd.id;
+    const transaction = {
+      accountId,
+      description: "Monthly",
+      currency: "USD" as const,
+    };
+    await getDb()
+      .insert(transactionTable)
+      .values(
+        [
+          { type: "expense" as const, usdAmount: 300, day: "2020-03-10" },
+          { type: "income" as const, usdAmount: 500, day: "2020-03-11" },
+          { type: "income" as const, usdAmount: 700, day: "2020-02-10" },
+          { type: "expense" as const, usdAmount: 200, day: "2020-01-10" },
+        ].map(({ day, ...values }) => ({
+          ...transaction,
+          ...values,
+          amount: values.usdAmount,
+          createdAt: new Date(`${day}T12:00:00Z`),
+        })),
+      );
+    const caller = await getCaller({ loginAs: "alice" });
+    const getMonths = async (transactionType?: "expense" | "income") => {
+      const result = await caller.expenses.transactionsByMonth({
+        accounts: [accountId],
+        transactionType,
+        description: { input: "Monthly", type: "exact" },
+        date: { type: "all" },
+        order: { field: "amount", direction: "desc" },
+      });
+      return result.data.map(({ month, usdExpenses, usdIncome }) => [
+        month,
+        usdExpenses,
+        usdIncome,
+      ]);
+    };
+
+    expect(await getMonths()).toEqual([
+      ["Mar 2020", 300, 500],
+      ["Jan 2020", 200, 0],
+      ["Feb 2020", 0, 700],
+    ]);
+    expect(await getMonths("expense")).toEqual([
+      ["Mar 2020", 300, 0],
+      ["Jan 2020", 200, 0],
+    ]);
+    expect(await getMonths("income")).toEqual([
+      ["Feb 2020", 0, 700],
+      ["Mar 2020", 0, 500],
+    ]);
+  });
+
   it("overview pages the latest expense months across gaps and shows the newest transactions of any account", async () => {
     const db = getDb();
     const monthStart = DateTime.utc().startOf("month").plus({ days: 1 });

@@ -427,21 +427,14 @@ export const expenseRouter = t.router({
         excludedAccountIds,
       );
 
-      // Group transactions by month (expenses and income separately)
-      const monthlyExpenseTotals: {
+      const monthlyTotals: {
         [key: string]: {
-          usdAmount: number;
-          year: number;
-          month: number;
+          month: string;
           shortMonth: string;
-        };
-      } = {};
-      const monthlyIncomeTotals: {
-        [key: string]: {
-          usdAmount: number;
+          monthNumber: number;
           year: number;
-          month: number;
-          shortMonth: string;
+          usdExpenses: number;
+          usdIncome: number;
         };
       } = {};
 
@@ -449,73 +442,51 @@ export const expenseRouter = t.router({
         if (!transaction.isCountable) return;
 
         const dt = DateTime.fromJSDate(transaction.createdAt);
-        const monthKey = dt.toFormat("MMM yyyy");
-        const shortMonth = dt.toFormat("MMM");
-        const year = dt.year;
-        const month = dt.month;
+        const month = dt.toFormat("MMM yyyy");
+        const totals = (monthlyTotals[month] ??= {
+          month,
+          shortMonth: dt.toFormat("MMM"),
+          monthNumber: dt.month,
+          year: dt.year,
+          usdExpenses: 0,
+          usdIncome: 0,
+        });
 
         if (transaction.type === "expense") {
-          if (!monthlyExpenseTotals[monthKey]) {
-            monthlyExpenseTotals[monthKey] = {
-              usdAmount: 0,
-              year,
-              month,
-              shortMonth,
-            };
-          }
-          monthlyExpenseTotals[monthKey].usdAmount += transaction.usdAmount;
-        } else if (transaction.type === "income") {
-          if (!monthlyIncomeTotals[monthKey]) {
-            monthlyIncomeTotals[monthKey] = {
-              usdAmount: 0,
-              year,
-              month,
-              shortMonth,
-            };
-          }
-          monthlyIncomeTotals[monthKey].usdAmount += transaction.usdAmount;
+          totals.usdExpenses += transaction.usdAmount;
+        } else {
+          totals.usdIncome += transaction.usdAmount;
         }
       });
 
-      const monthlyDisplayTotals =
-        input.transactionType === "income"
-          ? monthlyIncomeTotals
-          : monthlyExpenseTotals;
-
       // Convert to array and sort based on order filter.
-      const filteredMonthlyData = Object.values(monthlyDisplayTotals)
-        .map((monthData) => ({
-          month: `${monthData.shortMonth} ${monthData.year}`,
-          shortMonth: monthData.shortMonth,
-          monthNumber: monthData.month,
-          usdAmount: Math.round(monthData.usdAmount),
-          year: monthData.year,
-        }))
-        .sort((a, b) => {
-          let comparison = 0;
+      const filteredMonthlyData = Object.values(monthlyTotals).sort((a, b) => {
+        let comparison = 0;
 
-          if (input.order.field === "createdAt") {
-            // Sort by year first, then by month
-            if (a.year !== b.year) {
-              comparison = a.year - b.year;
-            } else {
-              comparison = a.monthNumber - b.monthNumber;
-            }
-          } else if (input.order.field === "amount") {
-            comparison = a.usdAmount - b.usdAmount;
+        if (input.order.field === "createdAt") {
+          // Sort by year first, then by month
+          if (a.year !== b.year) {
+            comparison = a.year - b.year;
+          } else {
+            comparison = a.monthNumber - b.monthNumber;
           }
+        } else if (input.order.field === "amount") {
+          // Income decides between months without expenses, such as when only income is filtered
+          comparison =
+            a.usdExpenses - b.usdExpenses || a.usdIncome - b.usdIncome;
+        }
 
-          return input.order.direction === "desc" ? -comparison : comparison;
-        });
+        return input.order.direction === "desc" ? -comparison : comparison;
+      });
 
       // Calculate totals for the filtered period
-      const totalExpenses = Object.values(monthlyExpenseTotals).reduce(
-        (sum, monthData) => sum + monthData.usdAmount,
+      const totalExpenses = filteredMonthlyData.reduce(
+        (sum, monthData) => sum + monthData.usdExpenses,
         0,
       );
 
-      const totalIncome = Object.values(monthlyIncomeTotals).reduce(
-        (sum, monthData) => sum + monthData.usdAmount,
+      const totalIncome = filteredMonthlyData.reduce(
+        (sum, monthData) => sum + monthData.usdIncome,
         0,
       );
 

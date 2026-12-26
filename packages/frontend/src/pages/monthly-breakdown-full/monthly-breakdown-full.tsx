@@ -14,7 +14,6 @@ import {
   type RouteByType,
   routerStore,
 } from "@/shared/stacked-router/router-store";
-import { calculateMaxAmount } from "../../shared/chart-calculations";
 import { t } from "@/translations/translation-store";
 import { haptic } from "@/shared/platform/haptics";
 import { MonthlyBreakdownFullStore } from "./monthly-breakdown-full-store";
@@ -26,7 +25,13 @@ export function MonthlyBreakdownFull({
 }) {
   const [store] = useState(() => new MonthlyBreakdownFullStore(route.filters));
   const filteredMonthlyData = store.months;
-  const maxAmount = calculateMaxAmount(filteredMonthlyData);
+  // Both bars share one scale, so their lengths are comparable
+  const maxAmount = Math.max(
+    ...filteredMonthlyData.flatMap((month) => [
+      month.usdExpenses,
+      month.usdIncome,
+    ]),
+  );
 
   return (
     <Page
