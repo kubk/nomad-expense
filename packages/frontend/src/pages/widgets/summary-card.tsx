@@ -100,16 +100,16 @@ function SummaryCard({
         {/* Pills and Filter Button Row */}
         <div className="flex items-start justify-between mb-3">
           <div className="flex flex-wrap gap-2">
-            <div className="bg-muted whitespace-nowrap text-muted-foreground px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
+            <div className="bg-foreground/9 dark:bg-foreground/14 whitespace-nowrap text-foreground/85 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
               <CalendarIcon className="w-3 h-3" />
               {getDateLabel()}
             </div>
-            <div className="bg-muted whitespace-nowrap text-muted-foreground px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
+            <div className="bg-foreground/9 dark:bg-foreground/14 whitespace-nowrap text-foreground/85 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
               <WalletIcon className="w-3 h-3" />
               {getAccountsLabel()}
             </div>
             {appliedFilters.transactionType && (
-              <div className="bg-muted whitespace-nowrap text-muted-foreground px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
+              <div className="bg-foreground/9 dark:bg-foreground/14 whitespace-nowrap text-foreground/85 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
                 <CircleDollarSignIcon className="w-3 h-3" />
                 {appliedFilters.transactionType === "expense"
                   ? t("transactionTypeExpense")
@@ -117,7 +117,7 @@ function SummaryCard({
               </div>
             )}
             {appliedFilters.description && (
-              <div className="bg-muted whitespace-nowrap text-muted-foreground px-3 py-1.5 rounded-full text-xs font-medium">
+              <div className="bg-foreground/9 dark:bg-foreground/14 whitespace-nowrap text-foreground/85 px-3 py-1.5 rounded-full text-xs font-medium">
                 {appliedFilters.description.type === "exact"
                   ? t(
                       "filtersDescriptionExact",
