@@ -126,15 +126,21 @@ describe("transaction router", () => {
     ]);
 
     const caller = await getCaller({ loginAs: "alice" });
-    const result = await caller.expenses.transactionsList({
-      description: { input: "Year boundary", type: "exact" },
-      date: { type: "year", timezone },
-      order: { field: "createdAt", direction: "desc" },
-    });
+    const filters = {
+      description: { input: "Year boundary", type: "exact" as const },
+      date: { type: "year" as const, timezone },
+      order: { field: "createdAt" as const, direction: "desc" as const },
+    };
+    const result = await caller.expenses.transactionsList(filters);
 
     expect(
       result.transactions.map((transaction) => transaction.createdAt),
     ).toEqual([yearStart.plus({ minutes: 1 }).toJSDate()]);
+
+    const byMonth = await caller.expenses.transactionsByMonth(filters);
+    expect(
+      byMonth.data.map(({ year, monthNumber }) => ({ year, monthNumber })),
+    ).toEqual([{ year: yearStart.year, monthNumber: 1 }]);
   });
 
   it("leaves accounts excluded from the monthly breakdown out of it even when the filter lists them", async () => {

@@ -445,10 +445,12 @@ export const expenseRouter = t.router({
         };
       } = {};
 
+      // Months follow the timezone of the date filter, so its first hours don't fall into the month before
+      const zone = "timezone" in input.date ? input.date.timezone : undefined;
       transactions.forEach((transaction) => {
         if (!transaction.isCountable) return;
 
-        const dt = DateTime.fromJSDate(transaction.createdAt);
+        const dt = DateTime.fromJSDate(transaction.createdAt, { zone });
         const month = dt.toFormat("MMM yyyy");
         const totals = (monthlyTotals[month] ??= {
           month,

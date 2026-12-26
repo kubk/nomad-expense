@@ -21,7 +21,11 @@ export function MonthlyBreakdownOverview() {
                 routerStore.navigate({
                   type: "monthlyBreakdownFull",
                   filters: {
-                    date: { type: "months", value: 6 },
+                    date: {
+                      type: "year",
+                      timezone:
+                        Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    },
                     order: { field: "createdAt", direction: "desc" },
                   },
                 });
