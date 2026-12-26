@@ -6,7 +6,7 @@ import {
 } from "../bank-parsers/mercury-transaction-parser";
 
 const MERCURY_API_URL = "https://api.mercury.com/api/v1";
-const PAGE_SIZE = 500;
+const PAGE_SIZE = 1000;
 
 function toIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -24,30 +24,42 @@ export class MercuryApiClient {
     });
   }
 
+  // Credit card purchases are on these accounts, not on checking
+  async listCreditAccountIds(): Promise<string[]> {
+    const { accounts } = await this.get(
+      "/credit",
+      z.object({ accounts: z.array(z.object({ id: z.string() })) }),
+    );
+    return accounts.map((account) => account.id);
+  }
+
   // Filters by creation date, both ends inclusive
   async listTransactions(
-    accountId: string,
+    accountIds: string[],
     range: { since: Date; until: Date },
   ): Promise<MercuryTransaction[]> {
     const pageSchema = z.object({
-      total: z.number(),
+      page: z.object({ nextPage: z.string().nullish() }),
       transactions: z.array(mercuryTransactionSchema),
     });
 
     const transactions: MercuryTransaction[] = [];
-    for (let offset = 0; ; offset += PAGE_SIZE) {
+    for (let startAfter: string | null | undefined; ; ) {
       const params = new URLSearchParams({
         start: toIsoDate(range.since),
         end: toIsoDate(range.until),
         limit: String(PAGE_SIZE),
-        offset: String(offset),
       });
-      const page = await this.get(
-        `/account/${encodeURIComponent(accountId)}/transactions?${params}`,
+      for (const accountId of accountIds) params.append("accountId", accountId);
+      if (startAfter) params.set("start_after", startAfter);
+
+      const { page, transactions: items } = await this.get(
+        `/transactions?${params}`,
         pageSchema,
       );
-      transactions.push(...page.transactions);
-      if (page.transactions.length < PAGE_SIZE) return transactions;
+      transactions.push(...items);
+      if (!page.nextPage || items.length < PAGE_SIZE) return transactions;
+      startAfter = page.nextPage;
     }
   }
 }

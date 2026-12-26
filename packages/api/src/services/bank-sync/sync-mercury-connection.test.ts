@@ -75,12 +75,56 @@ const transactions = {
     externalMemo: null,
     note: null,
   },
+  creditCardPurchase: {
+    id: "credit-card-purchase",
+    counterpartyId: "merchant-store",
+    amount: -25,
+    createdAt: "2026-11-27T09:00:00.000Z",
+    status: "sent",
+    kind: "creditCardTransaction",
+    counterpartyName: "App Store",
+    counterpartyNickname: null,
+    bankDescription: "App Store",
+    externalMemo: null,
+    note: null,
+  },
+  // Both sides of the autopay that repays the purchase above
+  repaymentFromChecking: {
+    id: "repayment-from-checking",
+    counterpartyId: "mercury-credit",
+    amount: -25,
+    createdAt: "2026-11-28T09:00:00.000Z",
+    status: "sent",
+    kind: "other",
+    counterpartyName: "Mercury Credit",
+    counterpartyNickname: null,
+    bankDescription: "IO AUTOPAY",
+    externalMemo: null,
+    note: null,
+  },
+  repaymentToCredit: {
+    id: "repayment-to-credit",
+    counterpartyId: "mercury-checking",
+    amount: 25,
+    createdAt: "2026-11-28T09:00:00.000Z",
+    status: "sent",
+    kind: "other",
+    counterpartyName: "Mercury Checking ••0001",
+    counterpartyNickname: null,
+    bankDescription: "IO AUTOPAY",
+    externalMemo: null,
+    note: null,
+  },
 } satisfies Record<string, MercuryTransaction>;
 
 function createFakeApi(items: MercuryTransaction[]) {
   return {
+    listCreditAccountIds: vi.fn(async () => ["mercury-credit"]),
     listTransactions: vi.fn(async () => items),
-  } satisfies Pick<MercuryApiClient, "listTransactions">;
+  } satisfies Pick<
+    MercuryApiClient,
+    "listCreditAccountIds" | "listTransactions"
+  >;
 }
 
 let fakeApi: ReturnType<typeof createFakeApi>;
@@ -137,13 +181,13 @@ describe("syncBankConnections with Mercury", () => {
       .where(eq(accountTable.id, usdAccountId));
   });
 
-  it("imports settled transactions of the last week", async () => {
+  it("imports settled transactions of the last week from checking and credit", async () => {
     await syncBankConnections(getDb(), now);
 
-    expect(fakeApi.listTransactions).toHaveBeenCalledWith("mercury-checking", {
-      since: new Date("2026-11-24T16:50:00Z"),
-      until: now,
-    });
+    expect(fakeApi.listTransactions).toHaveBeenCalledWith(
+      ["mercury-checking", "mercury-credit"],
+      { since: new Date("2026-11-24T16:50:00Z"), until: now },
+    );
     expect(
       (await getSyncedTransactions()).map(
         ({
@@ -198,6 +242,16 @@ describe("syncBankConnections with Mercury", () => {
         externalId: "transfer-out",
         source: "imported",
       },
+      {
+        description: "App Store",
+        info: "Card transaction of 25.00 USD issued by App Store",
+        amount: 2500,
+        currency: "USD",
+        type: "expense",
+        isCountable: true,
+        externalId: "credit-card-purchase",
+        source: "imported",
+      },
     ]);
     expect(await getConnection()).toMatchObject({
       lastSyncedAt: now,
@@ -223,13 +277,13 @@ describe("syncBankConnections with Mercury", () => {
     await syncBankConnections(getDb(), later);
 
     expect(fakeApi.listTransactions).toHaveBeenLastCalledWith(
-      "mercury-checking",
+      ["mercury-checking", "mercury-credit"],
       { since: new Date("2026-11-25T16:50:00Z"), until: later },
     );
     const all = await getSyncedTransactions();
-    expect(all).toHaveLength(4);
+    expect(all).toHaveLength(5);
     expect(all[0]).toMatchObject({ id: synced.id, description: "Hosting" });
-    expect(all[3]).toMatchObject({
+    expect(all[4]).toMatchObject({
       externalId: "pending-card",
       description: "Corner Shop",
       amount: 1500,
@@ -247,6 +301,7 @@ describe("syncBankConnections with Mercury", () => {
     expect((await getSyncedTransactions()).map((t) => t.externalId)).toEqual([
       "hosting-card",
       "transfer-out",
+      "credit-card-purchase",
     ]);
   });
 

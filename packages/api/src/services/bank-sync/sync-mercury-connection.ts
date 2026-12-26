@@ -53,11 +53,16 @@ export async function syncMercuryConnection(
   const api = new MercuryApiClient(credentials.apiToken);
   const account = await getLinkedAccount(db, connection);
 
+  const accountIds = [
+    credentials.accountId,
+    ...(await api.listCreditAccountIds()),
+  ];
   const since = new Date(now.getTime() - SYNC_LOOKBACK_DAYS * 86_400_000);
-  const transactions = await api.listTransactions(credentials.accountId, {
-    since,
-    until: now,
-  });
+  // Both sides of a credit card repayment move money between imported
+  // accounts, and the card purchases are already counted
+  const transactions = (
+    await api.listTransactions(accountIds, { since, until: now })
+  ).filter((t) => !accountIds.includes(t.counterpartyId ?? ""));
   const transactionById = new Map(transactions.map((t) => [t.id, t]));
 
   const syncedTransactions =

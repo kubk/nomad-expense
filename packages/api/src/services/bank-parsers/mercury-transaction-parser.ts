@@ -3,6 +3,8 @@ import type { SyncedEntry } from "../bank-sync/save-synced-entries";
 
 export const mercuryTransactionSchema = z.object({
   id: z.string(),
+  // The other Mercury account's ID when money moved between own accounts
+  counterpartyId: z.string().nullish(),
   // Dollars, negative when money left the account
   amount: z.number(),
   createdAt: z.string(),
@@ -26,6 +28,8 @@ export function isSettledMercuryTransaction(
 
 const cardKinds = new Set(["debitCardTransaction", "creditCardTransaction"]);
 const feeKinds = new Set(["wireFee", "cardInternationalTransactionFee"]);
+// Credit card cashback paid into checking, titled as in the Mercury app
+const CASHBACK_COUNTERPARTY = "Mercury IO Cashback";
 
 function formatUsd(cents: number): string {
   return `${new Intl.NumberFormat("en-US", {
@@ -42,7 +46,12 @@ function describeTransaction(
     transaction.counterpartyNickname?.trim() ||
     transaction.counterpartyName.trim();
 
-  if (cardKinds.has(transaction.kind)) return counterparty;
+  if (
+    cardKinds.has(transaction.kind) ||
+    transaction.counterpartyName === CASHBACK_COUNTERPARTY
+  ) {
+    return counterparty;
+  }
   if (feeKinds.has(transaction.kind)) {
     return transaction.bankDescription?.trim() || counterparty;
   }

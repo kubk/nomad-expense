@@ -109,6 +109,23 @@ describe("parseMercuryTransactions", () => {
     });
   });
 
+  it("names credit card cashback like the Mercury app", () => {
+    const [entry] = parseOne(
+      transaction({
+        amount: 0.38,
+        kind: "other",
+        counterpartyName: "Mercury IO Cashback",
+        bankDescription: null,
+      }),
+    );
+    expect(entry).toMatchObject({
+      amountCents: 38,
+      type: "income",
+      description: "Mercury IO Cashback",
+      info: "Mercury IO Cashback",
+    });
+  });
+
   it("prefers the counterparty nickname and adds the note", () => {
     const [entry] = parseOne(
       transaction({ counterpartyNickname: "Savings", note: "Rainy day" }),

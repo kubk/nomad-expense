@@ -10,7 +10,7 @@ const bankConnectionCredentialsSchema = z.discriminatedUnion("provider", [
   z.object({
     provider: z.literal("mercury"),
     apiToken: z.string().min(1),
-    // Mercury account to import from
+    // Mercury checking account to import, along with the credit card accounts
     accountId: z.string().min(1),
   }),
 ]);
