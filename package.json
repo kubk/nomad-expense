@@ -1,7 +1,7 @@
 {
   "name": "fullstack-serverless",
   "version": "1.0.0",
-  "packageManager": "pnpm@9.15.0",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "dev": "concurrently --kill-others-on-fail \"pnpm --filter api run start\" \"pnpm --filter frontend run start\"",
     "prettier:fix": "git ls-files -mo --exclude-standard -- './packages' | grep -E '\\.(ts|tsx)$' | xargs -I {} prettier --write {}",
