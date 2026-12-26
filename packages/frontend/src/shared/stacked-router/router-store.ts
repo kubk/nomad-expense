@@ -10,7 +10,12 @@ export type RouteByType<T extends Route["type"]> = Extract<Route, { type: T }>;
 function getInitialStack(): Route[] {
   const stack: Route[] = [{ type: "main" }];
   const routeFromUrl = urlToRoute(window.location.href);
-  if (routeFromUrl && routeFromUrl.type !== "main") {
+  // Only a missing token opens the auth screen, never the URL
+  if (
+    routeFromUrl &&
+    routeFromUrl.type !== "main" &&
+    routeFromUrl.type !== "auth"
+  ) {
     stack.push(routeFromUrl);
   }
   if (!getAuthToken()) {
@@ -33,7 +38,8 @@ class RouterStore {
     autorun(() => {
       const newUrl = routeToUrl(this.currentRoute);
       if (window.location.pathname + window.location.search !== newUrl) {
-        window.history.pushState(null, "", newUrl);
+        // Telegram passes the Mini App launch params in the hash. Keep it so they survive a WebView reload
+        window.history.pushState(null, "", newUrl + window.location.hash);
       }
     });
 
