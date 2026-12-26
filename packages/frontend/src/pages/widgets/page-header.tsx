@@ -5,20 +5,8 @@ import { isTelegram } from "@/shared/platform/telegram-platform";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/shared/platform/haptics";
 
-export function PageHeader({
-  title,
-  rightSlot,
-}: {
-  title?: string | ReactNode;
-  rightSlot?: ReactNode;
-}) {
+export function PageHeader({ title }: { title?: string | ReactNode }) {
   const telegram = isTelegram();
-
-  const actions = rightSlot ? (
-    <div className="bg-background shadow-sm rounded-full px-2 active:scale-95 transition-transform">
-      {rightSlot}
-    </div>
-  ) : null;
 
   return (
     <div
@@ -64,14 +52,7 @@ export function PageHeader({
         ) : (
           <div className="h-[34px]" />
         )}
-
-        {actions && !telegram && (
-          <div className="absolute right-4">{actions}</div>
-        )}
       </div>
-      {actions && telegram && (
-        <div className="flex justify-end px-4 pt-1">{actions}</div>
-      )}
     </div>
   );
 }

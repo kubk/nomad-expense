@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
-import { Badge } from "@/components/ui/badge";
 import { getCurrencySymbol } from "../../shared/currency-formatter";
 import { PageHeader } from "../widgets/page-header";
 import { accountsStore } from "@/store/accounts-store";
@@ -20,15 +19,13 @@ import { cn } from "@/lib/utils";
 import { DateTime } from "luxon";
 import { NoAccountsEmptyState } from "../widgets/no-accounts-empty-state";
 import { Footer } from "../widgets/footer";
+import { PillButton } from "../widgets/pill-button";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { t } from "@/translations/translation-store";
 import { SwipeableAccountCard } from "./swipeable-account-card";
 
 const MotionFooter = motion.create(Footer);
-
-const pillClassName =
-  "h-7 rounded-full border-border/50 bg-transparent px-3 py-0 text-muted-foreground shadow-none transition-transform hover:bg-muted hover:text-foreground active:scale-95 [&>svg]:size-3.5";
 
 export function AccountsScreen() {
   const [store] = useState(() => new AccountsScreenStore());
@@ -196,33 +193,18 @@ export function AccountsScreen() {
                     className="flex flex-wrap justify-center gap-2 py-1"
                   >
                     {canReorder && (
-                      <Badge
-                        asChild
-                        variant="outline"
-                        className={pillClassName}
-                      >
-                        <button type="button" onClick={store.startReorder}>
-                          <ArrowUpDownIcon />
-                          {t("accountsReorder")}
-                        </button>
-                      </Badge>
+                      <PillButton onClick={store.startReorder}>
+                        <ArrowUpDownIcon />
+                        {t("accountsReorder")}
+                      </PillButton>
                     )}
                     {store.hiddenAccounts.length > 0 && (
-                      <Badge
-                        asChild
-                        variant="outline"
-                        className={pillClassName}
-                      >
-                        <button
-                          type="button"
-                          onClick={store.toggleHiddenAccounts}
-                        >
-                          <EyeOffIcon />
-                          {store.showHiddenAccounts
-                            ? t("accountsHideHidden")
-                            : t("accountsHiddenAccounts")}
-                        </button>
-                      </Badge>
+                      <PillButton onClick={store.toggleHiddenAccounts}>
+                        <EyeOffIcon />
+                        {store.showHiddenAccounts
+                          ? t("accountsHideHidden")
+                          : t("accountsHiddenAccounts")}
+                      </PillButton>
                     )}
                   </motion.div>
                 )}

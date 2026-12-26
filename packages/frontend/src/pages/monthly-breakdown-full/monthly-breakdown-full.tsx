@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { SettingsIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { MonthlyBreakdownItem } from "./monthly-breakdown-item";
 import {
   TransactionFiltersSummary,
@@ -9,7 +8,7 @@ import {
 } from "../widgets/summary-card";
 import { FiltersDrawer } from "../widgets/filters-drawer";
 import { Page } from "../widgets/page";
-import { PageHeader } from "../widgets/page-header";
+import { PillButton } from "../widgets/pill-button";
 import {
   type RouteByType,
   routerStore,
@@ -34,25 +33,7 @@ export function MonthlyBreakdownFull({
   );
 
   return (
-    <Page
-      title={
-        <PageHeader
-          title={t("overviewMonthlyBreakdown")}
-          rightSlot={
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                haptic("light");
-                routerStore.navigate({ type: "monthlyBreakdownSettings" });
-              }}
-            >
-              <SettingsIcon className="w-4 h-4" />
-            </Button>
-          }
-        />
-      }
-    >
+    <Page title={t("overviewMonthlyBreakdown")}>
       <TransactionFiltersSummary store={store} />
 
       {/* All Months - Transaction Style List */}
@@ -74,6 +55,18 @@ export function MonthlyBreakdownFull({
           )}
         </CardContent>
       </Card>
+
+      <div className="flex justify-center pt-4 pb-1">
+        <PillButton
+          onClick={() => {
+            haptic("light");
+            routerStore.navigate({ type: "monthlyBreakdownSettings" });
+          }}
+        >
+          <SettingsIcon />
+          {t("settingsTitle")}
+        </PillButton>
+      </div>
 
       <FiltersDrawer target={store.filtersState} />
     </Page>
