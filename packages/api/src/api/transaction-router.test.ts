@@ -105,6 +105,38 @@ describe("transaction router", () => {
     expect(ids(tryOnly).length).toBeLessThan(ids(omitted).length);
   });
 
+  it("starts the year filter at midnight on January 1 in the given timezone", async () => {
+    const db = getDb();
+    const timezone = "Asia/Bangkok";
+    // Midnight in Bangkok is still December 31 in UTC
+    const yearStart = DateTime.now().setZone(timezone).startOf("year");
+    const transaction = {
+      accountId: fixtures.accounts.accountUsd.id,
+      description: "Year boundary",
+      amount: 1000,
+      currency: "USD" as const,
+      usdAmount: 1000,
+    };
+    await db.insert(transactionTable).values([
+      {
+        ...transaction,
+        createdAt: yearStart.minus({ minutes: 1 }).toJSDate(),
+      },
+      { ...transaction, createdAt: yearStart.plus({ minutes: 1 }).toJSDate() },
+    ]);
+
+    const caller = await getCaller({ loginAs: "alice" });
+    const result = await caller.expenses.transactionsList({
+      description: { input: "Year boundary", type: "exact" },
+      date: { type: "year", timezone },
+      order: { field: "createdAt", direction: "desc" },
+    });
+
+    expect(
+      result.transactions.map((transaction) => transaction.createdAt),
+    ).toEqual([yearStart.plus({ minutes: 1 }).toJSDate()]);
+  });
+
   it("leaves accounts excluded from the monthly breakdown out of it even when the filter lists them", async () => {
     const caller = await getCaller({ loginAs: "alice" });
     const filters = {

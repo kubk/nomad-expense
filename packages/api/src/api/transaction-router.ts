@@ -89,6 +89,10 @@ const overviewInputSchema = z.object({
   cursor: z.number().int().min(0),
 });
 
+const timezoneSchema = z
+  .string()
+  .refine((zone) => DateTime.now().setZone(zone).isValid, "Invalid timezone");
+
 const transactionFilterSchema = z.object({
   // Omitted means every account of the family
   accounts: z.array(z.string()).optional(),
@@ -110,12 +114,7 @@ const transactionFilterSchema = z.object({
         type: z.literal("range"),
         from: z.iso.date(),
         to: z.iso.date(),
-        timezone: z
-          .string()
-          .refine(
-            (zone) => DateTime.now().setZone(zone).isValid,
-            "Invalid timezone",
-          ),
+        timezone: timezoneSchema,
       })
       .refine((range) => range.from <= range.to, {
         message: "End date must be on or after start date",
@@ -124,6 +123,11 @@ const transactionFilterSchema = z.object({
     z.object({
       type: z.literal("months"),
       value: z.number().positive(),
+    }),
+    // From January 1 of the current year in the user's timezone
+    z.object({
+      type: z.literal("year"),
+      timezone: timezoneSchema,
     }),
   ]),
   order: z.object({
@@ -190,6 +194,9 @@ const getFilteredTransactions = async (
     conditions.push(
       sql`${transactionTable.createdAt} >= NOW() - ${input.date.value} * INTERVAL '1 month'`,
     );
+  } else if (input.date.type === "year") {
+    const start = DateTime.now().setZone(input.date.timezone).startOf("year");
+    conditions.push(gte(transactionTable.createdAt, start.toJSDate()));
   }
 
   return db
