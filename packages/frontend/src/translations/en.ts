@@ -173,6 +173,7 @@ export const en = {
   filtersLastDaysShort: (days: number) => `Last ${days}d`,
   filtersChooseDates: "Select dates",
   filtersLastMonths: (months: number) => `Last ${months} ${month(months)}`,
+  filtersThisYear: "This year",
   filtersCustom: "Custom",
   filtersBankAccounts: "Bank accounts",
   filtersSelectAll: "Select all",

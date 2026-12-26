@@ -190,6 +190,7 @@ export const ru: Translation = {
   filtersLastDaysShort: (days) => `${days} дн`,
   filtersChooseDates: "Выберите даты",
   filtersLastMonths: (months) => `За ${months} ${month(months)}`,
+  filtersThisYear: "Этот год",
   filtersCustom: "Свой",
   filtersBankAccounts: "Счета",
   filtersSelectAll: "Выбрать все",

@@ -28,6 +28,10 @@ export function getTransactionDateRange(
     };
   }
 
+  if (date.type === "year") {
+    return { from: today.startOf("year").toJSDate(), to: today.toJSDate() };
+  }
+
   return { from: today.startOf("month").toJSDate(), to: today.toJSDate() };
 }
 

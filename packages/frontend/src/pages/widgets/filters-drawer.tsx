@@ -62,11 +62,6 @@ function FiltersDrawerContent({ target }: { target: FiltersState }) {
     })),
   ];
 
-  const timePeriods = [
-    { value: 30, label: t("filtersLastDaysShort", 30) },
-    { value: 90, label: t("filtersLastDaysShort", 90) },
-  ];
-
   const sortOptions: ReadonlyArray<{
     field: TransactionOrderField;
     direction: TransactionOrderDirection;
@@ -93,6 +88,9 @@ function FiltersDrawerContent({ target }: { target: FiltersState }) {
       label: t("filtersLowestAmount"),
     },
   ];
+
+  const isLast30DaysActive =
+    form.date.value.type === "days" && form.date.value.value === 30;
 
   const getChipClassName = (isActive: boolean) =>
     cn(
@@ -200,27 +198,34 @@ function FiltersDrawerContent({ target }: { target: FiltersState }) {
                   >
                     <button type="button">{t("filtersAllTime")}</button>
                   </Badge>
-                  {timePeriods.map((period) => {
-                    const isActive =
-                      form.date.value.type === "days" &&
-                      form.date.value.value === period.value;
-                    return (
-                      <Badge
-                        asChild
-                        key={period.value}
-                        variant={getChipVariant(isActive)}
-                        onClick={() =>
-                          form.date.onChange({
-                            type: "days",
-                            value: period.value,
-                          })
-                        }
-                        className={getChipClassName(isActive)}
-                      >
-                        <button type="button">{period.label}</button>
-                      </Badge>
-                    );
-                  })}
+                  <Badge
+                    asChild
+                    variant={getChipVariant(isLast30DaysActive)}
+                    onClick={() =>
+                      form.date.onChange({ type: "days", value: 30 })
+                    }
+                    className={getChipClassName(isLast30DaysActive)}
+                  >
+                    <button type="button">
+                      {t("filtersLastDaysShort", 30)}
+                    </button>
+                  </Badge>
+                  <Badge
+                    asChild
+                    variant={getChipVariant(form.date.value.type === "year")}
+                    onClick={() =>
+                      form.date.onChange({
+                        type: "year",
+                        timezone:
+                          Intl.DateTimeFormat().resolvedOptions().timeZone,
+                      })
+                    }
+                    className={getChipClassName(
+                      form.date.value.type === "year",
+                    )}
+                  >
+                    <button type="button">{t("filtersThisYear")}</button>
+                  </Badge>
                   <Badge
                     asChild
                     variant={getChipVariant(form.date.value.type === "range")}

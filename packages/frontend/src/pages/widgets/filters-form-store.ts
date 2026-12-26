@@ -9,7 +9,7 @@ import { accountsStore } from "@/store/accounts-store";
 
 // Every account, as the API reads filters without accounts
 const defaultFilters: TransactionFilters = {
-  date: { type: "days", value: 90 },
+  date: { type: "days", value: 30 },
   order: { field: "createdAt", direction: "desc" },
 };
 

@@ -34,6 +34,10 @@ const transactionFiltersSchema = v.object({
       type: v.literal("months"),
       value: toPositiveNumberSchema,
     }),
+    v.object({
+      type: v.literal("year"),
+      timezone: v.string(),
+    }),
   ]),
   order: v.object({
     field: v.union([v.literal("createdAt"), v.literal("amount")]),

@@ -86,7 +86,7 @@ function AccountFormContent({
       type: "transactions",
       filters: {
         accounts: [accountId],
-        date: { type: "days", value: 90 },
+        date: { type: "days", value: 30 },
         order: { field: "createdAt", direction: "desc" },
       },
     });

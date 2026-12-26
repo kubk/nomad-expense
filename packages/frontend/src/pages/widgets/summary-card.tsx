@@ -82,6 +82,9 @@ function SummaryCard({
     if (appliedFilters.date.type === "months") {
       return t("filtersLastMonths", appliedFilters.date.value);
     }
+    if (appliedFilters.date.type === "year") {
+      return t("filtersThisYear");
+    }
     return t("filtersAllTime");
   };
 
